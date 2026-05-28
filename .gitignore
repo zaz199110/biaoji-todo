@@ -20,3 +20,6 @@ venv/
 Thumbs.db
 .idea/
 .vscode/
+
+# GitHub Desktop 误建的嵌套仓库（勿提交）
+biaoji-todo/
