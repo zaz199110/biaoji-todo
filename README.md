@@ -148,6 +148,27 @@ npx skills add larksuite/cli -y -g
 - [lark-cli GitHub](https://github.com/larksuite/cli)
 - [Moonshot 开放平台](https://platform.moonshot.cn/)
 
+## 发布到 GitHub（SSH）
+
+本机需已安装 [GitHub CLI](https://cli.github.com/)，且 SSH 密钥已添加到 GitHub（`ssh -T git@github.com` 成功）。
+
+```powershell
+# 1. 登录 gh（浏览器授权，协议选 SSH）
+gh auth login --hostname github.com --git-protocol ssh --web --skip-ssh-key
+
+# 2. 一键创建仓库并推送（或在项目根目录）
+.\scripts\setup-github.ps1
+```
+
+手动推送（仓库已在 GitHub 创建时）：
+
+```bash
+git remote add origin git@github.com:zaz199110/miaoji-todo.git
+git push -u origin main
+```
+
+Cursor Agent 已配置使用 `gh`：见 [`.cursor/rules/github-cli.mdc`](.cursor/rules/github-cli.mdc) 与 [`AGENTS.md`](AGENTS.md)。
+
 ## License
 
 本项目示例代码可自由使用；使用 `lark-cli` 与飞书开放平台 API 须遵守飞书相关协议与服务条款。
