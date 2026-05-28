@@ -1,0 +1,5 @@
+.env
+runs/
+minutes/
+__pycache__/
+*.pyc

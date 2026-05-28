@@ -1,0 +1,35 @@
+---
+description: Use GitHub CLI (gh) for repos, PRs, issues, and pushes. Prefer SSH remotes (git@github.com).
+alwaysApply: true
+---
+
+# GitHub CLI（gh）
+
+本机已安装 `gh`。处理 GitHub 相关任务时**优先使用 `gh` 命令**（不要用网页代替可自动化的步骤）。
+
+## 约定
+
+- Git 协议：**SSH**（`gh config get git_protocol` 应为 `ssh`）
+- 远程地址格式：`git@github.com:<owner>/<repo>.git`
+- 创建仓库：`gh repo create <name> --source=. --remote=origin --push`
+- 查看状态：`gh auth status`、`gh repo view`
+- 禁止在仓库中提交 `.env`、API Key、`runs/`、`minutes/`
+
+## 常用命令
+
+```bash
+gh auth status
+gh repo create miaoji-todo --public --source=. --remote=origin --push
+git remote -v
+git push -u origin main
+```
+
+## 认证
+
+若 `gh auth status` 未登录，提示用户在终端执行：
+
+```bash
+gh auth login --hostname github.com --git-protocol ssh --web
+```
+
+SSH 密钥已配置时，也可仅用 `git push`（远程须为 SSH URL）。
