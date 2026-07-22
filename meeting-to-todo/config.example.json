@@ -1,0 +1,10 @@
+{
+  "model": {
+    "url": "https://api.moonshot.cn/v1",
+    "name": "moonshot-v1-128k",
+    "api_key": ""
+  },
+  "feishu": {
+    "tasklist_id": ""
+  }
+}

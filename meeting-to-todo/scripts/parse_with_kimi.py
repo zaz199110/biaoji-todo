@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Parse meeting transcript into categorized tasks JSON via Kimi (Moonshot API)."""
+"""Parse meeting transcript into categorized tasks JSON via AI model (OpenAI-compatible API)."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from _common import load_dotenv, read_text, write_json
+from _common import load_config, load_dotenv, read_text, write_json
 
 
 def truncate_transcript(text: str, max_chars: int = 100_000) -> str:
@@ -44,7 +44,7 @@ def build_messages(meeting_title: str, transcript: str) -> list[dict]:
     return [{"role": "system", "content": system}, {"role": "user", "content": user}]
 
 
-def call_kimi(messages: list[dict], *, model: str, api_key: str, base_url: str) -> str:
+def call_model(messages: list[dict], *, model: str, api_key: str, base_url: str) -> str:
     url = base_url.rstrip("/") + "/chat/completions"
     payload = json.dumps(
         {"model": model, "messages": messages, "temperature": 0.2},
@@ -64,11 +64,11 @@ def call_kimi(messages: list[dict], *, model: str, api_key: str, base_url: str) 
             body = json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
         err = exc.read().decode("utf-8", errors="replace")
-        raise RuntimeError(f"Kimi API HTTP {exc.code}: {err[:1000]}") from exc
+        raise RuntimeError(f"AI 模型 API HTTP {exc.code}: {err[:1000]}") from exc
 
     choices = body.get("choices") or []
     if not choices:
-        raise RuntimeError(f"Kimi API 无 choices: {json.dumps(body, ensure_ascii=False)[:500]}")
+        raise RuntimeError(f"AI 模型 API 无 choices: {json.dumps(body, ensure_ascii=False)[:500]}")
     return choices[0]["message"]["content"]
 
 
@@ -96,23 +96,26 @@ def validate_parsed(data: dict) -> None:
 
 def main() -> int:
     load_dotenv()
-    parser = argparse.ArgumentParser(description="Parse transcript with Kimi")
+    config = load_config()
+    model_config = config.get("model", {})
+
+    parser = argparse.ArgumentParser(description="Parse transcript with AI model")
     parser.add_argument("--transcript", type=Path, required=True)
     parser.add_argument("--output", type=Path, default=Path("./runs/parsed_tasks.json"))
     parser.add_argument("--meeting-title", default="会议纪要")
-    parser.add_argument("--model", default=os.environ.get("KIMI_MODEL", "moonshot-v1-128k"))
+    parser.add_argument("--model", default=model_config.get("name") or os.environ.get("KIMI_MODEL", "moonshot-v1-128k"))
     args = parser.parse_args()
 
-    api_key = os.environ.get("KIMI_API_KEY") or os.environ.get("MOONSHOT_API_KEY")
+    api_key = model_config.get("api_key") or os.environ.get("KIMI_API_KEY") or os.environ.get("MOONSHOT_API_KEY")
     if not api_key:
-        print("请设置 KIMI_API_KEY 或 MOONSHOT_API_KEY", file=sys.stderr)
+        print("请在 config.json 中设置 model.api_key，或设置环境变量 KIMI_API_KEY", file=sys.stderr)
         return 1
 
-    base_url = os.environ.get("KIMI_BASE_URL", "https://api.moonshot.cn/v1")
+    base_url = model_config.get("url") or os.environ.get("KIMI_BASE_URL", "https://api.moonshot.cn/v1")
     transcript = truncate_transcript(read_text(args.transcript))
     messages = build_messages(args.meeting_title, transcript)
 
-    content = call_kimi(messages, model=args.model, api_key=api_key, base_url=base_url)
+    content = call_model(messages, model=args.model, api_key=api_key, base_url=base_url)
     try:
         parsed = extract_json(content)
         validate_parsed(parsed)
@@ -120,7 +123,7 @@ def main() -> int:
         # retry once
         retry_user = messages[1]["content"] + "\n\n上次输出无效，请只返回合法 JSON。"
         messages[1]["content"] = retry_user
-        content = call_kimi(messages, model=args.model, api_key=api_key, base_url=base_url)
+        content = call_model(messages, model=args.model, api_key=api_key, base_url=base_url)
         parsed = extract_json(content)
         validate_parsed(parsed)
 

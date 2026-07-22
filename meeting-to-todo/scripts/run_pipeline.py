@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""End-to-end: media/minutes → transcript → Kimi → Feishu tasks."""
+"""End-to-end: media/minutes → transcript → AI model → Feishu tasks."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-from _common import ensure_dir, load_dotenv
+from _common import ensure_dir, load_config, load_dotenv
 
 
 def run_step(cmd: list[str]) -> dict:
@@ -31,6 +31,9 @@ def run_step(cmd: list[str]) -> dict:
 
 def main() -> int:
     load_dotenv()
+    config = load_config()
+    feishu_config = config.get("feishu", {})
+
     parser = argparse.ArgumentParser(description="Meeting to Feishu tasks pipeline")
     src = parser.add_mutually_exclusive_group(required=True)
     src.add_argument("--file", type=Path)
@@ -39,7 +42,7 @@ def main() -> int:
     src.add_argument("--meeting-id")
     parser.add_argument("--output-dir", type=Path, default=None)
     parser.add_argument("--meeting-title", default="")
-    parser.add_argument("--tasklist-id", default="")
+    parser.add_argument("--tasklist-id", default=feishu_config.get("tasklist_id", ""))
     parser.add_argument("--assignee-me", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
@@ -74,7 +77,7 @@ def main() -> int:
     parsed_path = out_dir / "parsed_tasks.json"
     parse_cmd = [
         sys.executable,
-        str(scripts_dir / "parse_with_kimi.py"),
+        str(scripts_dir / "parse_with_kimi.py"),  # filename kept for backward compat
         "--transcript",
         str(transcript_path),
         "--output",

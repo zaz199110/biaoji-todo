@@ -36,6 +36,24 @@ def load_dotenv(path: Path | None = None) -> None:
         break
 
 
+def load_config(path: Path | None = None) -> dict[str, Any]:
+    """Load config.json from skill root or given path. Returns empty dict if not found."""
+    candidates = []
+    if path:
+        candidates.append(path)
+    skill_root = Path(__file__).resolve().parent.parent
+    candidates.extend([skill_root / "config.json", Path.cwd() / "config.json"])
+
+    for candidate in candidates:
+        if candidate.is_file():
+            try:
+                return json.loads(candidate.read_text(encoding="utf-8"))
+            except json.JSONDecodeError:
+                print(f"[config] 配置文件格式错误: {candidate}", file=sys.stderr)
+                return {}
+    return {}
+
+
 def lark_cli_bin() -> str:
     for name in ("lark-cli", "lark-cli.cmd", "lark-cli.exe"):
         path = shutil.which(name)
