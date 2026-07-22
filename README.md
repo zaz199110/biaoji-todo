@@ -10,7 +10,7 @@
 
 - 支持**本地音视频**、**飞书妙记 URL**、**会议 ID** 作为输入
 - 使用飞书妙记生成带说话人的逐字稿（不依赖本地 Whisper）
-- 用 Kimi 从会议内容提取行动项，并按主题**归类**
+- 用 LLM 从会议内容提取行动项，并按主题**归类**
 - 在飞书中创建**父任务（类别）→ 子任务（行动项）→ 孙任务（细节）**
 - `--dry-run` 先预览解析结果，确认后再写入任务
 - `--assignee-me` 将未识别负责人默认分给当前登录用户
@@ -121,12 +121,12 @@ python scripts/run_pipeline.py --minute-url "..." --dry-run
 | `--assignee-me` | 负责人无法识别时，分给当前飞书用户 |
 | `--tasklist-id` | 指定飞书任务清单 GUID（覆盖 config.json） |
 | `--output-dir` | 保存逐字稿、解析 JSON、创建结果 |
-| `--dry-run` | 只拉稿 + Kimi 解析，不写飞书任务 |
+| `--dry-run` | 只拉稿 + LLM 解析，不写飞书任务 |
 
 运行结果会写入 `--output-dir`（默认 `runs/` 下按时间戳分目录），包括：
 
 - `transcript.txt` — 逐字稿
-- `parsed_tasks.json` — Kimi 解析出的任务树
+- `parsed_tasks.json` — LLM 解析出的任务树
 - `create_result.json` — 已创建任务的链接（非 dry-run 时）
 
 ### 5. 分步执行（调试）
@@ -139,7 +139,7 @@ python scripts/create_feishu_tasks.py --input ./runs/demo/parsed_tasks.json --as
 
 ## 任务是如何生成的
 
-Kimi 输出 JSON，结构如下：
+LLM 输出 JSON，结构如下：
 
 ```
 categories（业务类别）
@@ -160,7 +160,7 @@ biaoji-todo/
     ├── scripts/
     │   ├── run_pipeline.py           # 端到端入口
     │   ├── fetch_transcript.py       # 妙记 → 逐字稿
-    │   ├── parse_with_kimi.py        # Kimi 解析
+    │   ├── parse_with_kimi.py        # LLM 解析
     │   ├── create_feishu_tasks.py    # 创建飞书任务
     │   └── _common.py               # 共享工具（配置加载、lark-cli 封装）
     ├── references/               # Prompt、Schema、lark-cli 要点

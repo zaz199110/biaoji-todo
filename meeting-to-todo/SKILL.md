@@ -1,13 +1,13 @@
 ---
 name: meeting-to-todo
 version: 1.1.0
-description: "会议录音/视频自动转飞书任务流水线。当用户要把会议录音、会议视频、妙记、会议逐字稿转成待办任务、ToDo、行动项时使用本 skill；也适用于「会议转任务」「妙记转任务」「上传录音自动生成任务」「Kimi 解析会议纪要创建子任务」等场景。流程：媒体/妙记 → 飞书妙记文字稿 → Kimi 结构化解析 → 飞书任务（归类 + 子任务）。必须在飞书生态内完成，优先用 lark-cli 与本 skill 自带脚本，不要改用 whisper 等本地 ASR。"
+description: "会议录音/视频自动转飞书任务流水线。当用户要把会议录音、会议视频、妙记、会议逐字稿转成待办任务、ToDo、行动项时使用本 skill；也适用于「会议转任务」「妙记转任务」「上传录音自动生成任务」「LLM 解析会议纪要创建子任务」等场景。流程：媒体/妙记 → 飞书妙记文字稿 → LLM 结构化解析 → 飞书任务（归类 + 子任务）。必须在飞书生态内完成，优先用 lark-cli 与本 skill 自带脚本，不要改用 whisper 等本地 ASR。"
 compatibility: "Requires lark-cli (global), Python 3.10+. Read references/lark-cli-essentials.md before running write operations."
 ---
 
 # 会议转飞书任务（meeting-to-todo）
 
-将**会议录音/视频 → 飞书妙记文字稿 → Kimi 结构化解析 → 飞书任务自动创建**串成一条流水线。任务按**类别**分组，具体行动项的细节以**子任务**呈现。
+将**会议录音/视频 → 飞书妙记文字稿 → LLM 结构化解析 → 飞书任务自动创建**串成一条流水线。任务按**类别**分组，具体行动项的细节以**子任务**呈现。
 
 需求来源：[会议转参会人员 ToDoAI 赋能拆解](https://xcnjends1gwm.feishu.cn/wiki/LgtAwgZnGiGtNYk3WEYcJ7S1nig)
 
@@ -89,7 +89,7 @@ python scripts/run_pipeline.py --meeting-id 69xxxxxxxxxxxxx28
 # Step 1: 获取文字稿
 python scripts/fetch_transcript.py --file ./meeting.mp4 --output-dir ./runs/demo
 
-# Step 2: Kimi 解析
+# Step 2: LLM 解析
 python scripts/parse_with_kimi.py --transcript ./runs/demo/transcript.txt --output ./runs/demo/parsed_tasks.json
 
 # Step 3: 创建任务（需先确认解析结果）
@@ -103,14 +103,14 @@ python scripts/create_feishu_tasks.py --input ./runs/demo/parsed_tasks.json --as
 | `--dry-run` | 只解析、不创建任务 |
 | `--assignee-me` | 未识别负责人时默认分配给当前登录用户 |
 | `--tasklist-id <guid>` | 写入指定任务清单（覆盖 config.json） |
-| `--output-dir ./runs/xxx` | 保存 transcript、Kimi JSON、创建结果 |
+| `--output-dir ./runs/xxx` | 保存 transcript、LLM JSON、创建结果 |
 
 ## Agent 工作流
 
 当用户给出会议媒体、妙记链接或「帮我把这场会的待办建到飞书」：
 
 1. 读取本 SKILL.md 与 `references/lark-cli-essentials.md`
-2. 运行 `run_pipeline.py --dry-run`，把 Kimi 解析出的任务树展示给用户
+2. 运行 `run_pipeline.py --dry-run`，把 LLM 解析出的任务树展示给用户
 3. 用户确认后去掉 `--dry-run` 正式创建
 4. 汇报：父任务/子任务链接、类别数量、未匹配负责人名单
 
@@ -129,8 +129,8 @@ python scripts/create_feishu_tasks.py --input ./runs/demo/parsed_tasks.json --as
 | `config.example.json` | 配置模板（复制为 config.json） |
 | `scripts/run_pipeline.py` | 端到端编排 |
 | `scripts/fetch_transcript.py` | lark-cli 拉取逐字稿 |
-| `scripts/parse_with_kimi.py` | Kimi 结构化解析 |
+| `scripts/parse_with_kimi.py` | LLM 结构化解析 |
 | `scripts/create_feishu_tasks.py` | 创建归类任务 + 子任务 |
 | `references/lark-cli-essentials.md` | 内嵌 lark-shared / minutes / vc / task 要点 |
-| `references/kimi-prompt.md` | Kimi 提示词 |
+| `references/kimi-prompt.md` | LLM 提示词 |
 | `references/output-schema.json` | 解析输出 JSON Schema |

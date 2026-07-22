@@ -32,7 +32,7 @@ lark-cli vc +notes --minute-tokens <token> --format json
 关注返回：
 
 - `artifacts.transcript_file` — 本地逐字稿路径
-- `artifacts.summary` / `artifacts.todos` — 可参考，但以完整 transcript 交给 Kimi 为准
+- `artifacts.summary` / `artifacts.todos` — 可参考，但以完整 transcript 交给 LLM 为准
 - `verbatim_doc_token` — 若无 transcript_file，用 `docs +fetch` 拉正文
 
 妙记上传后可能异步生成，需轮询（脚本已实现，间隔 15s，最多 20 次）。

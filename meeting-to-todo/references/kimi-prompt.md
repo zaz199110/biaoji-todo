@@ -1,6 +1,6 @@
-# Kimi 结构化解析 Prompt
+# LLM 结构化解析 Prompt
 
-将以下 system + user 消息发给 Kimi（Moonshot API）。模型建议：`moonshot-v1-128k` 或更新的长上下文模型。
+将以下 system + user 消息发给 LLM（兼容 OpenAI API 格式的模型）。建议使用长上下文模型。
 
 ## System
 
@@ -52,4 +52,4 @@
 ## 后处理
 
 - 截断 transcript 超过 100k 字符时保留首尾各 40k + 中间摘要句
-- 解析失败时重试一次，要求 Kimi 只返回合法 JSON
+- 解析失败时重试一次，要求 LLM 只返回合法 JSON

@@ -3,14 +3,14 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "我有一段产品评审会录音 meeting.mp4 在项目根目录，帮我走完整流水线：妙记转文字稿、Kimi 解析、在飞书创建归类任务和子任务，未识别负责人默认分给我。",
+      "prompt": "我有一段产品评审会录音 meeting.mp4 在项目根目录，帮我走完整流水线：妙记转文字稿、LLM 解析、在飞书创建归类任务和子任务，未识别负责人默认分给我。",
       "expected_output": "运行 run_pipeline.py --file meeting.mp4 --assignee-me，dry-run 展示 parsed_tasks.json 任务树，确认后正式创建并返回任务链接",
       "files": []
     },
     {
       "id": 2,
       "prompt": "这是上周站会的妙记链接 https://xxx.feishu.cn/minutes/obcnxxx，帮我把待办同步到飞书任务，按类别建父任务，细节做子任务。",
-      "expected_output": "用 --minute-url 拉逐字稿，Kimi 解析后 create_feishu_tasks，输出各类别父任务 URL",
+      "expected_output": "用 --minute-url 拉逐字稿，LLM 解析后 create_feishu_tasks，输出各类别父任务 URL",
       "files": []
     },
     {
